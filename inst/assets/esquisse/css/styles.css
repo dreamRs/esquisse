@@ -196,6 +196,9 @@
 .drop-input, .drop-input-main {
   height: 100%;
 }
+.esquisse-geom-aes .drop-input > .dropdown-menu {
+  overflow-y: auto;
+}
 .drop-input-button:disabled {
   cursor: not-allowed;
   pointer-events: auto;
