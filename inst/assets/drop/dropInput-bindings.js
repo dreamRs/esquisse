@@ -75,3 +75,28 @@ $.extend(dropInputBinding, {
 
 Shiny.inputBindings.register(dropInputBinding, "esquisse.dropInput");
 
+function sizeGeomDropdown(el) {
+  var trigger = el.querySelector(".drop-input-main").getBoundingClientRect();
+  var top = 0;
+  var bottom = document.documentElement.clientHeight;
+  var panel = el.closest(".bslib-sidebar-layout > .main");
+  if (panel) {
+    var bounds = panel.getBoundingClientRect();
+    top = Math.max(top, bounds.top);
+    bottom = Math.min(bottom, bounds.bottom);
+  }
+  // Allow the dropdown to open on either side with room for its offset.
+  var space = Math.max(trigger.top - top, bottom - trigger.bottom);
+  el.querySelector(".dropdown-menu").style.maxHeight = Math.max(0, space - 8) + "px";
+}
+
+$(document).on("show.bs.dropdown", ".esquisse-geom-aes .drop-input", function() {
+  sizeGeomDropdown(this);
+});
+
+$(window).on("resize", function() {
+  $(".esquisse-geom-aes .drop-input > .dropdown-menu.show").each(function() {
+    sizeGeomDropdown(this.parentElement);
+  });
+});
+
