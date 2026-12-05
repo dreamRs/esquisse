@@ -28,7 +28,8 @@
 #'  status to color them, or `NULL`.
 #' @param replace When a choice is dragged in a target container already
 #'  containing a choice, does the later be replaced by the new one ?
-#' @param copySource When `replace = TRUE`, does elements in source must be copied or moved ?
+#' @param copySource Whether dragging a choice from the source copies it.
+#'  By default, choices are copied when targets replace existing choices.
 #' @param dragulaOpts Options passed to dragula JavaScript library
 #'  (see [online documentation on GitHub](https://github.com/bevacqua/dragula#dragulacontainers-options)).
 #'  Note that options `moves`, `accepts` and `invalid` must be valid JavaScript code as they are evaluated on the client.
@@ -60,7 +61,7 @@ dragulaInput <- function(inputId,
                          selected = NULL,
                          status = "primary",
                          replace = FALSE,
-                         copySource = TRUE,
+                         copySource = isTRUE(replace) || is.numeric(replace),
                          badge = TRUE,
                          ncolSource = "auto",
                          ncolGrid = NULL,
@@ -102,7 +103,7 @@ dragulaInput <- function(inputId,
   if (identical(ncolSource, "auto"))
     ncolSource <- ncolGrid
 
-  if (!isTRUE(replace) & !is.null(selected)) {
+  if (!isTRUE(replace) && !isTRUE(copySource) && !is.null(selected)) {
     ind <- unlist(args$choiceValues, use.names = FALSE) %in% unlist(selected, use.names = FALSE)
     args$choiceValues <- args$choiceValues[!ind]
     args$choiceNames <- args$choiceNames[!ind]

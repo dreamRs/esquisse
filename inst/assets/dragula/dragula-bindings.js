@@ -42,16 +42,17 @@ $.extend(dragulaBinding, {
     });
 
     var sourceContainer = config.source;
+    var source = document.getElementById(sourceContainer[0]);
     sourceContainer.forEach(function(element) {
       containersId.push(document.querySelector("#" + element));
     });
 
 
-    if (replaceold) {
-      if (copySource) {
-        opts.copy = function(el, source) {
-          return source === document.getElementById(sourceContainer);
-        };
+    if (copySource) {
+      opts.copy = function(el, container) {
+        return container === source;
+      };
+      if (replaceold) {
         opts.isContainer = function(el) {
           return el.classList.contains("target");
         };
@@ -62,11 +63,10 @@ $.extend(dragulaBinding, {
       $el.trigger("change");
     });
 
-    if (replaceold) {
+    if (replaceold || copySource) {
       drake.on("drop", function(el, target) {
-        var source = document.getElementById(sourceContainer);
         if (target !== source) {
-          if (target !== null) {
+          if (replaceold && target !== null) {
             if (replaceIds.indexOf(target.id) >= 0) {
               var tgt = $(target)
                 .children(".dragula-block");
@@ -79,15 +79,7 @@ $.extend(dragulaBinding, {
           }
         } else {
           if (copySource) {
-            $(target)
-              .find(
-                "#" +
-                  $(el)
-                    .children()
-                    .attr("id")
-              )
-              .parent()
-              .remove();
+            $(el).remove();
           } else {
             source.appendChild(el);
           }
