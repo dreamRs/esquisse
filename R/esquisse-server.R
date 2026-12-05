@@ -1,10 +1,14 @@
 
 #' @param data_rv Either:
 #'  * A [shiny::reactiveValues()] with a slot `data` containing a `data.frame`
-#'    to use in the module and a slot `name` corresponding to the name of the `data.frame` used for the generated code.
+#'    to use in the module. An optional `name` slot supplies the data frame name
+#'    used in generated code. If the slot is absent or `NULL`, the module uses
+#'    the `name` argument.
 #'  * A [shiny::reactive()] function returning a `data.frame`. See argument `name` for the name used in generated code.
 #'  * A `data.frame` object.
-#' @param name The default name to use in generated code. Can be a `reactive` function return a single character.
+#' @param name The data frame name to use in generated code, by default `"data"`.
+#'  For reactive inputs, it can be a `reactive` function returning a single
+#'  character string.
 #' @param default_aes Default aesthetics to be used, can be a `character`
 #'  vector or `reactive` function returning one.
 #' @param import_from From where to import data, argument passed

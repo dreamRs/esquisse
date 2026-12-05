@@ -74,12 +74,16 @@ code in the current user script (work only in RStudio).}
 \item{data_rv}{Either:
 \itemize{
 \item A \code{\link[shiny:reactiveValues]{shiny::reactiveValues()}} with a slot \code{data} containing a \code{data.frame}
-to use in the module and a slot \code{name} corresponding to the name of the \code{data.frame} used for the generated code.
+to use in the module. An optional \code{name} slot supplies the data frame name
+used in generated code. If the slot is absent or \code{NULL}, the module uses
+the \code{name} argument.
 \item A \code{\link[shiny:reactive]{shiny::reactive()}} function returning a \code{data.frame}. See argument \code{name} for the name used in generated code.
 \item A \code{data.frame} object.
 }}
 
-\item{name}{The default name to use in generated code. Can be a \code{reactive} function return a single character.}
+\item{name}{The data frame name to use in generated code, by default \code{"data"}.
+For reactive inputs, it can be a \code{reactive} function returning a single
+character string.}
 
 \item{default_aes}{Default aesthetics to be used, can be a \code{character}
 vector or \code{reactive} function returning one.}
