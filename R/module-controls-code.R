@@ -33,48 +33,61 @@ controls_code_ui <- function(id, insert_code = FALSE) {
 
 
 
-controls_code_server <- function(id, ggplot_rv, output_filter, data_name)  {
+controls_code_server <- function(id, ggplot_rv, output_filter, filters_enabled, data_updates) {
   moduleServer(
     id = id,
     function(input, output, session) {
 
-      ns <- session$ns
+      filters <- reactive({
+        if (filters_enabled() && !is.null(output_filter$expr())) {
+          output_filter$code()
+        }
+      })
+      plot_code <- reactive({
+        style_code(plot_with_data_steps(ggplot_rv$call, data_updates(), filters()))
+      })
 
       observeEvent(input$insert_code, {
         context <- rstudioapi::getSourceEditorContext()
-        code <- ggplot_rv$code
-        expr <- output_filter$expr()
-        if (!is.null(expr) & !isTRUE(input$disable_filters)) {
-          code_dplyr <- deparse2(output_filter$code())
-          code_dplyr <- paste(code_dplyr, collapse = "\n")
-          nm_dat <- data_name()
-          code <- gsub(x = code, replacement = " ggplot()", pattern = sprintf("ggplot(%s)", nm_dat), fixed = TRUE)
-          code <- paste(code_dplyr, code, sep = " %>%\n")
-          if (input$insert_code == 1) {
-            code <- paste("library(dplyr)\nlibrary(ggplot2)", code, sep = "\n\n")
+        code <- plot_code()
+        if (input$insert_code == 1) {
+          libraries <- "library(ggplot2)"
+          if (length(data_updates()) || !is.null(filters())) {
+            libraries <- c("library(dplyr)", libraries)
           }
-        } else {
-          if (input$insert_code == 1) {
-            code <- paste("library(ggplot2)", code, sep = "\n\n")
-          }
+          code <- paste(c(libraries, "", code), collapse = "\n")
         }
         rstudioapi::insertText(text = paste0("\n", code, "\n"), id = context$id)
       })
 
       output$code <- renderUI({
-        code <- style_code(ggplot_rv$code)
-        expr <- output_filter$expr()
-        if (!is.null(expr) & !isTRUE(input$disable_filters)) {
-          code_dplyr <- deparse2(output_filter$code())
-          nm_dat <- data_name()
-          code <- gsub(x = code, replacement = " ggplot()", pattern = sprintf("ggplot(%s)", nm_dat), fixed = TRUE)
-          code <- paste(code_dplyr, code, sep = " %>%\n")
-        }
-        HTML(downlit::highlight(code, pre_class = "esquisse-code", code = TRUE, classes = downlit::classes_pandoc()))
+        HTML(downlit::highlight(plot_code(), pre_class = "esquisse-code", code = TRUE, classes = downlit::classes_pandoc()))
       })
 
     }
   )
+}
+
+# Datamods returns update steps without a data source and filter pipelines that
+# start with the data source. Only the filter steps should follow the updates.
+plot_with_data_steps <- function(plot_call, updates, filters = NULL) {
+  if (is.null(plot_call) || (!length(updates) && is.null(filters))) {
+    return(plot_call)
+  }
+  if (rlang::is_call(plot_call, "+")) {
+    plot_call[[2L]] <- plot_with_data_steps(plot_call[[2L]], updates, filters)
+    return(plot_call)
+  }
+  steps <- c(unlist(lapply(updates, data_pipe_steps), recursive = FALSE), data_pipe_steps(filters)[-1L])
+  Reduce(function(data, step) expr(!!data %>% !!step), c(steps, list(expr(ggplot()))), init = plot_call[[2L]])
+}
+
+data_pipe_steps <- function(code) {
+  if (rlang::is_call(code, "%>%")) {
+    c(data_pipe_steps(code[[2L]]), list(code[[3L]]))
+  } else {
+    list(code)
+  }
 }
 
 

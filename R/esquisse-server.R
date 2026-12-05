@@ -40,7 +40,7 @@ esquisse_server <- function(id,
 
       ns <- session$ns
       ggplotCall <- reactiveValues(code = "")
-      data_chart <- reactiveValues(data = NULL, name = NULL)
+      data_chart <- reactiveValues(data = NULL, name = NULL, updates = list())
 
       # Settings modal (aesthetics choices)
       observeEvent(input$settings, {
@@ -50,6 +50,7 @@ esquisse_server <- function(id,
       if (is.reactivevalues(data_rv)) {
         observeEvent(data_rv$data, {
           data_chart$data <- data_rv$data
+          data_chart$updates <- list()
           data_chart$name <- data_rv$name %||% if (is.reactive(name)) {
             name()
           } else {
@@ -59,6 +60,7 @@ esquisse_server <- function(id,
       } else if (is.reactive(data_rv)) {
         observeEvent(data_rv(), {
           data_chart$data <- data_rv()
+          data_chart$updates <- list()
           data_chart$name <- if (is.reactive(name)) {
             name()
           } else {
@@ -96,6 +98,7 @@ esquisse_server <- function(id,
       observeEvent(data_imported_r$data(), {
         data <- data_imported_r$data()
         data_chart$data <- data
+        data_chart$updates <- list()
         data_chart$name <- data_imported_r$name() %||% "imported_data"
       })
 
@@ -103,9 +106,19 @@ esquisse_server <- function(id,
       show_data_server("show_data", reactive(controls_rv$data))
 
       # update variable modal
-      updated_data <- update_vars_server("update_variable", reactive(data_chart$data))
+      updated_data <- update_vars_server("update_variable", reactive({
+        data <- req(data_chart$data)
+        attr(data, "code") <- NULL
+        data
+      }))
       observeEvent(updated_data(), {
-        data_chart$data <- updated_data()
+        data <- updated_data()
+        update <- attr(data, "code", exact = TRUE)
+        if (is.call(update)) {
+          data_chart$updates <- c(data_chart$updates, list(update))
+          attr(data, "code") <- NULL
+        }
+        data_chart$data <- data
       })
 
       # create column modal
@@ -156,6 +169,7 @@ esquisse_server <- function(id,
       controls_rv <- controls_server(
         id = "controls",
         data_r = reactive(data_chart$data),
+        data_updates = reactive(data_chart$updates),
         data_name = reactive({
           nm <- req(data_chart$name)
           if (is_call(nm)) {
@@ -280,7 +294,7 @@ esquisse_server <- function(id,
             ylim = controls_rv$limits$ylim
           )
 
-          ggplotCall$code <- deparse2(gg_call)
+          ggplotCall$code <- style_code(plot_with_data_steps(gg_call, data_chart$updates))
           ggplotCall$call <- gg_call
 
           ggplotCall$ggobj <- safe_ggplot(

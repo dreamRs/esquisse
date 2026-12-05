@@ -377,30 +377,14 @@ deparse2 <- function(x) {
 }
 
 style_code <- function(x) {
-  code <- lapply(
-    X = strsplit(x, split = "+", fixed = TRUE)[[1]],
-    FUN = function(x) {
-      # paste(expr_deparse(parse_expr(trimws(x)), width = 80), collapse = "\n  ")
-      x <- rlang::expr_deparse(rlang::parse_expr(trimws(x)), width = 800)
-      if (nchar(x) > 60) {
-        # x <- sub(pattern = "(", replacement = "(\n    ", x = x, fixed = TRUE)
-        # x <- sub(pattern = "\\)$", replacement = "\n  )", x = x)
-        before <- sub(pattern = "\\(.*", replacement = "", x = x)
-        l <- sub(pattern = "[^\\(]*\\(", replacement = "", x = x)
-        l <- sub(pattern = "\\)$", replacement = "", x = l)
-        s <- gsub(pattern = "[^[:space:]]", replacement = "", x = before)
-        x <- paste(
-          paste0(before, "("),
-          paste0(s, "  ", gsub(pattern = ",", replacement = paste0(",\n   ", s), x = l)),
-          paste0(s, ")"),
-          sep = "\n  "
-        )
-      }
-      x
-    }
-  )
-  code <- Reduce(function(x, y) {
-    paste(x, y, sep = " +\n  ")
-  }, code)
-  paste(as.character(code), collapse = "\n")
+  if (is.null(x)) {
+    return("")
+  }
+  if (rlang::is_call(x, c("+", "%>%"))) {
+    return(paste0(
+      style_code(x[[2L]]), " ", as.character(x[[1L]]), "\n  ",
+      paste(deparse(x[[3L]], width.cutoff = 80L), collapse = "\n  ")
+    ))
+  }
+  paste(deparse(x, width.cutoff = 80L), collapse = "\n")
 }
