@@ -10,6 +10,7 @@
 #'
 #' @param data a `data.frame`, you can pass a `data.frame` explicitly to the function,
 #'  otherwise you'll have to choose one in global environment.
+#'  The generated code includes the expression that supplied the data.
 #' @param controls Controls menu to be displayed. Use `NULL` to hide all menus.
 #' @param viewer Where to display the gadget: `"dialog"`,
 #'  `"pane"` or `"browser"` (see \code{\link[shiny]{viewer}}).
@@ -51,7 +52,9 @@ esquisser <- function(data = NULL,
     warning("Esquisse may not work properly, try updating RStudio.", call. = FALSE)
   }
 
-  res_data <- get_data(data, name = deparse(substitute(data)))
+  data_expr <- data_source_expr(substitute(data), sys.calls())
+  data_name <- if (is.call(data_expr)) data_expr else deparse(data_expr)
+  res_data <- get_data(data, name = data_name)
   if (!is.null(res_data$esquisse_data)) {
     res_data$esquisse_data <- dropListColumns(res_data$esquisse_data)
   }
@@ -103,6 +106,33 @@ esquisser <- function(data = NULL,
   )
 }
 
+
+
+data_source_expr <- function(data_expr, calls) {
+  if (!identical(data_expr, quote(.))) {
+    return(data_expr)
+  }
+  # magrittr passes a dot promise to the final function. Recover its input call.
+  for (call in rev(calls)) {
+    if (!is.call(call) || length(call) != 3L || !identical(rlang::call_name(call), "%>%")) {
+      next
+    }
+    rhs <- call[[3L]]
+    if (identical(rhs, quote(esquisser)) ||
+        (is.call(rhs) && identical(rlang::call_name(rhs), "esquisser"))) {
+      return(qualify_data_pipe(call[[2L]]))
+    }
+  }
+  data_expr
+}
+
+qualify_data_pipe <- function(call) {
+  if (is.call(call) && identical(rlang::call_name(call), "%>%")) {
+    call[[1L]] <- quote(magrittr::`%>%`)
+    call[[2L]] <- qualify_data_pipe(call[[2L]])
+  }
+  call
+}
 
 
 #' Bootstrap Theme for Esquisse

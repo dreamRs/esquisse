@@ -342,8 +342,7 @@ controls_server <- function(id,
       controls_code_server(
         id = "code",
         ggplot_rv = ggplot_rv,
-        output_filter = output_filter,
-        data_name = data_name
+        output_filter = output_filter
       )
 
 

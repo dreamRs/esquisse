@@ -21,7 +21,7 @@
 #' @importFrom shiny moduleServer reactiveValues observeEvent is.reactive
 #'  renderPlot stopApp plotOutput showNotification isolate reactiveValuesToList
 #'  is.reactivevalues
-#' @importFrom ggplot2 ggplot_build ggsave %+%
+#' @importFrom ggplot2 ggplot_build ggsave
 #' @import ggplot2
 #' @importFrom datamods import_modal import_server show_data
 #' @importFrom rlang expr sym
@@ -67,7 +67,7 @@ esquisse_server <- function(id,
         }, ignoreInit = FALSE)
       } else if (is.data.frame(data_rv)) {
         data_chart$data <- data_rv
-        data_chart$name <- if (is.character(name)) name
+        data_chart$name <- if (is.character(name) || is.call(name)) name
       }
 
       # Launch import modal if no data at start
@@ -159,7 +159,7 @@ esquisse_server <- function(id,
         data_name = reactive({
           nm <- req(data_chart$name)
           if (is_call(nm)) {
-            nm <- as_label(nm)
+            nm <- paste(deparse(nm, width.cutoff = 500L), collapse = " ")
           }
           nm
         }),
@@ -280,12 +280,17 @@ esquisse_server <- function(id,
             ylim = controls_rv$limits$ylim
           )
 
-          ggplotCall$code <- deparse2(gg_call)
+          ggplotCall$code <- if (is.call(data_name)) {
+            paste(deparse(gg_call, width.cutoff = 100L), collapse = "\n")
+          } else {
+            deparse2(gg_call)
+          }
           ggplotCall$call <- gg_call
+          ggplotCall$data_expr <- if (is.call(data_name)) data_name
 
           ggplotCall$ggobj <- safe_ggplot(
-            expr = expr((!!gg_call) %+% !!sym("esquisse_data")),
-            data = setNames(list(data, data), c("esquisse_data", data_chart$name)),
+            expr = set_plot_data(gg_call, quote(esquisse_data)),
+            data = list(esquisse_data = data),
             show_notification = notify_warnings %||% input$notify_warnings  %||% "once"
           )
           ggplotCall$ggobj$plot

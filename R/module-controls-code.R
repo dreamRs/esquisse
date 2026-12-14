@@ -33,42 +33,46 @@ controls_code_ui <- function(id, insert_code = FALSE) {
 
 
 
-controls_code_server <- function(id, ggplot_rv, output_filter, data_name)  {
+controls_code_server <- function(id, ggplot_rv, output_filter) {
   moduleServer(
     id = id,
     function(input, output, session) {
 
-      ns <- session$ns
+      filtered_plot_code <- function() {
+        filter_call <- output_filter$code()
+        if (is.call(ggplot_rv$data_expr)) {
+          filter_call <- set_filter_data(filter_call, ggplot_rv$data_expr)
+        }
+        plot_call <- set_plot_data(req(ggplot_rv$call), NULL)
+        paste(
+          paste(deparse(filter_call, width.cutoff = 100L), collapse = "\n"),
+          paste(deparse(plot_call, width.cutoff = 100L), collapse = "\n"),
+          sep = " %>%\n"
+        )
+      }
 
       observeEvent(input$insert_code, {
         context <- rstudioapi::getSourceEditorContext()
-        code <- ggplot_rv$code
-        expr <- output_filter$expr()
-        if (!is.null(expr) & !isTRUE(input$disable_filters)) {
-          code_dplyr <- deparse2(output_filter$code())
-          code_dplyr <- paste(code_dplyr, collapse = "\n")
-          nm_dat <- data_name()
-          code <- gsub(x = code, replacement = " ggplot()", pattern = sprintf("ggplot(%s)", nm_dat), fixed = TRUE)
-          code <- paste(code_dplyr, code, sep = " %>%\n")
-          if (input$insert_code == 1) {
-            code <- paste("library(dplyr)\nlibrary(ggplot2)", code, sep = "\n\n")
-          }
+        if (!is.null(output_filter$expr()) && !isTRUE(input$disable_filters)) {
+          code <- filtered_plot_code()
+          libraries <- "library(dplyr)\nlibrary(ggplot2)"
         } else {
-          if (input$insert_code == 1) {
-            code <- paste("library(ggplot2)", code, sep = "\n\n")
-          }
+          code <- ggplot_rv$code
+          libraries <- "library(ggplot2)"
+        }
+        if (input$insert_code == 1) {
+          code <- paste(libraries, code, sep = "\n\n")
         }
         rstudioapi::insertText(text = paste0("\n", code, "\n"), id = context$id)
       })
 
       output$code <- renderUI({
-        code <- style_code(ggplot_rv$code)
-        expr <- output_filter$expr()
-        if (!is.null(expr) & !isTRUE(input$disable_filters)) {
-          code_dplyr <- deparse2(output_filter$code())
-          nm_dat <- data_name()
-          code <- gsub(x = code, replacement = " ggplot()", pattern = sprintf("ggplot(%s)", nm_dat), fixed = TRUE)
-          code <- paste(code_dplyr, code, sep = " %>%\n")
+        code <- if (!is.null(output_filter$expr()) && !isTRUE(input$disable_filters)) {
+          filtered_plot_code()
+        } else if (is.call(ggplot_rv$data_expr)) {
+          ggplot_rv$code
+        } else {
+          style_code(ggplot_rv$code)
         }
         HTML(downlit::highlight(code, pre_class = "esquisse-code", code = TRUE, classes = downlit::classes_pandoc()))
       })
@@ -77,4 +81,23 @@ controls_code_server <- function(id, ggplot_rv, output_filter, data_name)  {
   )
 }
 
+
+set_plot_data <- function(plot_call, data) {
+  if (is_call(plot_call, "+")) {
+    plot_call[[2L]] <- set_plot_data(plot_call[[2L]], data)
+  } else if (is.null(data)) {
+    return(expr(ggplot()))
+  } else {
+    plot_call[[2L]] <- data
+  }
+  plot_call
+}
+
+set_filter_data <- function(filter_call, data) {
+  if (!is_call(filter_call, "%>%")) {
+    return(data)
+  }
+  filter_call[[2L]] <- set_filter_data(filter_call[[2L]], data)
+  filter_call
+}
 
