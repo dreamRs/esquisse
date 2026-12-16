@@ -30,6 +30,21 @@ controls_theme_ui <- function(id, style = NULL) {
       optionsCount = 5,
       width = "100%"
     ),
+    shiny::selectizeInput(
+      inputId = ns("font_family"),
+      label = i18n("Font family:"),
+      choices = setNames(
+        c("", "sans", "serif", "mono"),
+        c(i18n("Theme default"), i18n("Sans serif"), i18n("Serif"), i18n("Monospace"))
+      ),
+      selected = "",
+      options = list(create = TRUE, allowEmptyOption = TRUE),
+      width = "100%"
+    ),
+    tags$small(
+      class = "text-muted",
+      i18n("Custom fonts must be available to the graphics device rendering the plot.")
+    ),
     input_legend_options(ns)
   )
 }
@@ -53,8 +68,11 @@ controls_theme_server <- function(id) {
         if (identical(legend_justification, "center"))
           legend_justification <- NULL
 
+        font_family <- trimws(input$font_family %||% "")
+
         list(
           theme = input$theme,
+          text = if (isTRUE(nzchar(font_family))) call2("element_text", family = font_family),
           legend_position = legend_position,
           legend_justification = legend_justification,
           legend_text = get_axis_text(

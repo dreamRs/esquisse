@@ -411,6 +411,7 @@ controls_server <- function(id,
           theme = theme_appearance$theme,
           args = dropNulls(
             list(
+              text = theme_appearance$text,
               legend.position = theme_appearance$legend_position,
               legend.justification = theme_appearance$legend_justification,
               plot.title = theme_labs$title,

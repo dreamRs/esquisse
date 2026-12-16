@@ -1,6 +1,7 @@
 # esquisse 2.1.0
 
 * New module `save_multi_ggplot_ui()` / `save_multi_ggplot_server()` to export (plot and/or code) several plots at once.
+* The Theme controls can set a plot font family and include it in the exported ggplot2 code.
 
 
 
