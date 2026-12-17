@@ -21,6 +21,13 @@ controls_theme_ui <- function(id, style = NULL) {
   tags$div(
     class = "esquisse-controls-theme-container",
     style = style,
+    shiny::numericInput(
+      inputId = ns("base_size"),
+      label = i18n("Base text size (pt):"),
+      value = NULL,
+      min = 1,
+      width = "100%"
+    ),
     shinyWidgets::virtualSelectInput(
       inputId = ns("theme"),
       label = i18n("Theme:"),
@@ -66,7 +73,8 @@ controls_theme_server <- function(id) {
             input$legend_title_face,
             input$legend_title_size,
             input$legend_title_angle
-          )
+          ),
+          base_size = input$base_size
         )
       })
 
