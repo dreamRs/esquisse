@@ -364,27 +364,94 @@ idToChar <- function(x) {
   rawToChar(as.raw(as.hexmode(x)))
 }
 
-deparse2 <- function(x) {
-  x <- deparse(x, width.cutoff = 100L)
-  # x <- trimws(x)
-  x <- paste(x, collapse = "\n")
-  x <- gsub(x = x, pattern = "+", replacement = "+\n", fixed = TRUE)
-  x <- gsub(x = x, pattern = "%>%", replacement = "%>%\n", fixed = TRUE)
-  x <- gsub(x = x, pattern = "[ ]+", replacement = " ")
-  x <- gsub(x = x, pattern = "\n \n", replacement = "\n")
-  x <- gsub(x = x, pattern = "[\n]+", replacement = "\n")
-  return(x)
+# Code formatting ---------------------------------------------------------
+# Formatting is done on the expression (AST), never on the deparsed text,
+# so that strings, labels or variable names containing `+`, `,`, `%>%`
+# or several spaces are kept unchanged.
+
+# Deparse an expression on a single line
+deparse_line <- function(x) {
+  paste(trimws(deparse(x, width.cutoff = 500L)), collapse = " ")
 }
 
+# Split a left-associative chain of binary operators into its operands:
+# `a + b + c` -> list(a, b, c). Operators nested inside arguments
+# (e.g. `aes(x = a + b)`) are not split.
+split_chain <- function(x, ops = c("+", "%>%", "|>")) {
+  if (is.call(x) && length(x) == 3 && is.symbol(x[[1]]) && as.character(x[[1]]) %in% ops) {
+    lhs <- split_chain(x[[2]], ops = ops)
+    c(lhs[-length(lhs)], list(list(expr = lhs[[length(lhs)]]$expr, op = as.character(x[[1]]))), list(list(expr = x[[3]], op = NULL)))
+  } else {
+    list(list(expr = x, op = NULL))
+  }
+}
+
+# Deparse each operand of a chain with `deparse_fun` and put one operand per line
+format_chain <- function(x, deparse_fun = deparse_line, indent = "  ") {
+  if (is.character(x))
+    return(paste(x, collapse = "\n"))
+  if (is.expression(x))
+    return(paste(vapply(x, format_chain, character(1), deparse_fun = deparse_fun, indent = indent), collapse = "\n"))
+  parts <- split_chain(x)
+  lines <- vapply(
+    X = seq_along(parts),
+    FUN = function(i) {
+      code <- deparse_fun(parts[[i]]$expr)
+      if (i > 1)
+        code <- gsub("\n", paste0("\n", indent), paste0(indent, code))
+      if (!is.null(parts[[i]]$op))
+        code <- paste(code, parts[[i]]$op)
+      code
+    },
+    FUN.VALUE = character(1)
+  )
+  paste(lines, collapse = "\n")
+}
+
+# Format argument name, backticks if not syntactic
+format_arg_name <- function(x) {
+  if (identical(make.names(x), x)) x else paste0("`", x, "`")
+}
+
+# Deparse a call, with one argument per line if it is too long
+deparse_call_wrap <- function(x, max_width = 60L, indent = "  ") {
+  code <- deparse_line(x)
+  if (nchar(code) <= max_width || !is.call(x) || length(x) < 2)
+    return(code)
+  args <- as.list(x)[-1]
+  nms <- names(args) %||% rep("", length(args))
+  args <- vapply(
+    X = seq_along(args),
+    FUN = function(i) {
+      value <- if (identical(args[[i]], quote(expr = ))) "" else deparse_line(args[[i]])
+      if (nzchar(nms[i])) {
+        paste(format_arg_name(nms[i]), "=", value)
+      } else {
+        value
+      }
+    },
+    FUN.VALUE = character(1)
+  )
+  paste0(
+    deparse_line(x[[1]]), "(\n",
+    paste0(indent, args, collapse = ",\n"),
+    "\n)"
+  )
+}
+
+# Code used in output and inserted in script
+deparse2 <- function(x) {
+  format_chain(x, deparse_fun = deparse_line)
+}
+
+# Code displayed in the UI
 style_code <- function(x) {
-  if (is.null(x)) {
-    return("")
+  if (is.character(x)) {
+    x <- paste(x, collapse = "\n")
+    expr <- tryCatch(rlang::parse_exprs(x), error = function(e) NULL)
+    if (length(expr) != 1)
+      return(x)
+    x <- expr[[1]]
   }
-  if (rlang::is_call(x, c("+", "%>%"))) {
-    return(paste0(
-      style_code(x[[2L]]), " ", as.character(x[[1L]]), "\n  ",
-      paste(deparse(x[[3L]], width.cutoff = 80L), collapse = "\n  ")
-    ))
-  }
-  paste(deparse(x, width.cutoff = 80L), collapse = "\n")
+  format_chain(x, deparse_fun = deparse_call_wrap)
 }

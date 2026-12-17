@@ -99,8 +99,8 @@ potential_geoms <- function(data, mapping, auto = FALSE) {
 #'
 #' @rdname geoms
 #' @importFrom ggplot2 geom_histogram geom_density geom_bar geom_sf
-#' geom_boxplot geom_bar geom_point geom_line geom_tile geom_violin
-#' geom_area geom_smooth geom_col
+#'  geom_boxplot geom_bar geom_point geom_line geom_tile geom_violin
+#'  geom_area geom_smooth geom_col
 #'
 #' @examples
 #' # Reference used by esquisse to select available geoms
