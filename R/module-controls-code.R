@@ -62,7 +62,7 @@ controls_code_server <- function(id, ggplot_rv, output_filter, data_name)  {
       })
 
       output$code <- renderUI({
-        code <- style_code(ggplot_rv$code)
+        code <- style_code(ggplot_rv$call %||% ggplot_rv$code)
         expr <- output_filter$expr()
         if (!is.null(expr) & !isTRUE(input$disable_filters)) {
           code_dplyr <- deparse2(output_filter$code())
