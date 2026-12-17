@@ -85,9 +85,9 @@ to use in the module and a slot \code{name} corresponding to the name of the \co
 vector or \code{reactive} function returning one.}
 
 \item{import_from}{From where to import data, argument passed
-to \code{\link[datamods:import-modal]{datamods::import_server()}}, use \code{NULL} to prevent the modal to appear.}
+to \code{\link[datamods:import_server]{datamods::import_server()}}, use \code{NULL} to prevent the modal to appear.}
 
-\item{drop_ids}{Argument passed to \link[datamods:filter-data]{datamods::filter_data_server}. Drop columns containing more than 90\% of unique values, or than 50 distinct values.}
+\item{drop_ids}{Argument passed to \link[datamods:filter_data_server]{datamods::filter_data_server}. Drop columns containing more than 90\% of unique values, or than 50 distinct values.}
 
 \item{notify_warnings}{See \code{\link[=safe_ggplot]{safe_ggplot()}}. If \code{NULL}, the user can make his or her own choice via the settings menu, default is to show warnings once.}
 

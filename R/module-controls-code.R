@@ -72,7 +72,7 @@ controls_code_server <- function(id, ggplot_rv, output_filter) {
         } else if (is.call(ggplot_rv$data_expr)) {
           ggplot_rv$code
         } else {
-          style_code(ggplot_rv$code)
+          style_code(ggplot_rv$call %||% ggplot_rv$code)
         }
         HTML(downlit::highlight(code, pre_class = "esquisse-code", code = TRUE, classes = downlit::classes_pandoc()))
       })

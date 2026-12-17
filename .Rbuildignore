@@ -14,3 +14,4 @@ img/
 revdep/
 ^CRAN-SUBMISSION$
 ^README\.Rmd$
+^patchs$
