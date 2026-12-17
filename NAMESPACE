@@ -63,7 +63,6 @@ importFrom(datamods,
   update_variables_ui
 )
 importFrom(ggplot2,
-  "%+%",
   aes,
   coord_flip,
   facet_wrap,

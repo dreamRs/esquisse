@@ -12,7 +12,8 @@ esquisser(
 }
 \arguments{
 \item{data}{a \code{data.frame}, you can pass a \code{data.frame} explicitly to the function,
-otherwise you'll have to choose one in global environment.}
+otherwise you'll have to choose one in global environment.
+The generated code includes the expression that supplied the data.}
 
 \item{controls}{Controls menu to be displayed. Use \code{NULL} to hide all menus.}
 

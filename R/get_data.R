@@ -33,7 +33,7 @@ get_data <- function(data = NULL, name = NULL) {
         esquisse_data_name <- ""
       } else {
         if (!is.null(name)) {
-          esquisse_data_name <- as.character(name)
+          esquisse_data_name <- name
         } else {
           esquisse_data_name <- deparse(substitute(data))
         }
@@ -42,7 +42,8 @@ get_data <- function(data = NULL, name = NULL) {
       # esquisse_data_name <- gsub("\\[.*", "", esquisse_data_name)
     } else {
       esquisse_data <- try(as.data.frame(data), silent = TRUE)
-      esquisse_data_name <- call2("as.data.frame", parse_expr(as.character(name)))
+      data_expr <- if (is.call(name)) name else parse_expr(as.character(name))
+      esquisse_data_name <- call2("as.data.frame", data_expr)
       if (inherits(esquisse_data, "try-error")) {
         esquisse_data <- NULL
         esquisse_data_name <- ""
