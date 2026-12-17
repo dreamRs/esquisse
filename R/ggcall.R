@@ -19,6 +19,8 @@
 #' @param facet_args Named list. Arguments for [ggplot2::facet_wrap()].
 #' @param xlim A vector of length 2 representing limits on x-axis.
 #' @param ylim A vector of length 2 representing limits on y-axis.
+#' @param theme_base_size Optional base text size in points for a theme that
+#'  accepts `base_size`.
 #'
 #' @return a `call` that can be evaluated with `eval`.
 #' @export
@@ -44,7 +46,8 @@ ggcall <- function(data = NULL,
                    facet_col = NULL,
                    facet_args = list(),
                    xlim = NULL,
-                   ylim = NULL) {
+                   ylim = NULL,
+                   theme_base_size = NULL) {
   if (is.null(data))
     return(expr(ggplot()))
   if (!is_call(data)) {
@@ -109,14 +112,26 @@ ggcall <- function(data = NULL,
     ggcall <- expr(!!ggcall + !!coord)
   }
   if (!is.null(theme)) {
+    theme_package <- NULL
     if (grepl("::", x = theme)) {
-      theme <- strsplit(x = theme, split = "::")[[1]]
-      theme <- call2(theme[2], .ns = theme[1])
-    } else {
-      if (!grepl("^theme_", theme))
-        theme <- paste0("theme_", theme)
-      theme <- call2(theme)
+      parts <- strsplit(x = theme, split = "::")[[1]]
+      theme_package <- parts[1]
+      theme <- parts[2]
+    } else if (!startsWith(theme, "theme_")) {
+      theme <- paste0("theme_", theme)
     }
+    base_size_args <- list()
+    if (is.numeric(theme_base_size) && length(theme_base_size) == 1L &&
+        is.finite(theme_base_size) && theme_base_size > 0) {
+      package <- theme_package %||% "ggplot2"
+      if (requireNamespace(package, quietly = TRUE)) {
+        constructor <- get0(theme, envir = asNamespace(package), mode = "function", inherits = FALSE)
+        if (is.function(constructor) && "base_size" %in% names(formals(constructor))) {
+          base_size_args$base_size <- theme_base_size
+        }
+      }
+    }
+    theme <- call2(theme, !!!base_size_args, .ns = theme_package)
     ggcall <- expr(!!ggcall + !!theme)
   }
   if (!any(c("fill", "colour", "color", "size", "shape") %in% names(mapping))) {

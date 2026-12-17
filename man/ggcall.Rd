@@ -21,7 +21,8 @@ ggcall(
   facet_col = NULL,
   facet_args = list(),
   xlim = NULL,
-  ylim = NULL
+  ylim = NULL,
+  theme_base_size = NULL
 )
 }
 \arguments{
@@ -59,6 +60,9 @@ if \code{scales} is length > 1, must be a named list with \code{scales} names.}
 \item{xlim}{A vector of length 2 representing limits on x-axis.}
 
 \item{ylim}{A vector of length 2 representing limits on y-axis.}
+
+\item{theme_base_size}{Optional base text size in points for a theme that
+accepts \code{base_size}.}
 }
 \value{
 a \code{call} that can be evaluated with \code{eval}.

@@ -277,7 +277,8 @@ esquisse_server <- function(id,
             facet_col = aes_r()$facet_col,
             facet_args = controls_rv$facet,
             xlim = controls_rv$limits$xlim,
-            ylim = controls_rv$limits$ylim
+            ylim = controls_rv$limits$ylim,
+            theme_base_size = controls_rv$theme$base_size
           )
 
           ggplotCall$code <- deparse2(gg_call)

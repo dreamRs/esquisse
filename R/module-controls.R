@@ -423,7 +423,8 @@ controls_server <- function(id,
               legend.text = theme_appearance$legend_text,
               legend.title = theme_appearance$legend_title
             )
-          )
+          ),
+          base_size = theme_appearance$base_size
         )
       })
 
