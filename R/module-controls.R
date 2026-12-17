@@ -245,6 +245,7 @@ controls_ui <- function(id,
 #' @param id Module's ID.
 #' @param data_r `reactive` function returning data used in plot.
 #' @param data_name `reactive` function returning data name.
+#' @param data_updates `reactive` function returning the data preparation calls.
 #' @param ggplot_rv `reactiveValues` with ggplot object (for export).
 #' @param aesthetics_r `reactive` function returning aesthetic names used.
 #' @param geoms_r `reactive` function returning geoms selected.
@@ -265,6 +266,7 @@ controls_ui <- function(id,
 controls_server <- function(id,
                             data_r,
                             data_name,
+                            data_updates,
                             ggplot_rv,
                             geoms_r = reactive(NULL),
                             active_geom_r = reactive("geom1"),
@@ -343,7 +345,8 @@ controls_server <- function(id,
         id = "code",
         ggplot_rv = ggplot_rv,
         output_filter = output_filter,
-        data_name = data_name
+        filters_enabled = reactive(!isTRUE(input$disable_filters)),
+        data_updates = data_updates
       )
 
 
