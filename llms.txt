@@ -1,0 +1,187 @@
+# esquisse
+
+**Try online : <https://dreamrs.shinyapps.io/esquisse/>**
+
+This addin allows you to interactively explore your data by visualizing
+it with the [ggplot2](https://github.com/tidyverse/ggplot2) package. It
+allows you to draw bar plots, curves, scatter plots, histograms, boxplot
+and [sf](https://github.com/r-spatial/sf) objects, then export the graph
+or retrieve the code to reproduce the graph.
+
+See online documentation :
+<https://dreamrs.github.io/esquisse/index.html>
+
+Use esquisse online : <https://dreamrs.shinyapps.io/esquisse/>
+
+If you find bugs, please open an
+[issue](https://github.com/dreamRs/esquisse/issues)
+
+## Installation
+
+Install from [CRAN](https://CRAN.R-project.org/package=esquisse) with :
+
+``` r
+
+install.packages("esquisse")
+```
+
+Or install development version from
+[GitHub](https://github.com/dreamRs/esquisse) :
+
+``` r
+
+remotes::install_github("dreamRs/esquisse")
+```
+
+Then launch the addin via the RStudio menu or with
+[`esquisse::esquisser()`](https://dreamrs.github.io/esquisse/reference/esquisser.md).
+
+## esquisse addin
+
+``` r
+
+esquisse::esquisser()
+# or with your data:
+esquisse::esquisser(palmerpenguins::penguins)
+```
+
+![](reference/figures/esquisse.gif)
+
+Above gif was made with ❤️ by [@mfanny](https://github.com/mfanny) and
+cannot be removed, but in the meantime {esquisse} has evolved, the
+latest version now looks like:
+
+![](reference/figures/esquisse.png)
+
+### Internationalization
+
+Currently you can use {esquisse} in the following language:
+![](reference/figures/i18n/gb.svg) english (default),
+![](reference/figures/i18n/fr.svg) french,
+![](reference/figures/i18n/mk.svg) macedonian,
+![](reference/figures/i18n/br.svg)![](reference/figures/i18n/pt.svg)
+brazilian portuguese, ![](reference/figures/i18n/al.svg) albanian,
+![](reference/figures/i18n/cn.svg) chinese,
+![](reference/figures/i18n/es.svg) spanish,
+![](reference/figures/i18n/tr.svg) turkish,
+![](reference/figures/i18n/kr.svg) korean,
+![](reference/figures/i18n/pl.svg) polish,
+![](reference/figures/i18n/ja.svg) japanese,
+![](reference/figures/i18n/de.svg) german.
+
+``` r
+
+library(esquisse)
+set_i18n("fr")
+esquisser()
+```
+
+If you want another language to be supported, you can submit a Pull
+Request to add a CSV file like the one used for french (file is located
+in `inst/i18n` folder in the package, you can see it [here on
+GitHub](https://github.com/dreamRs/esquisse/blob/master/inst/i18n/fr.csv)).
+
+See [{datamods}
+vignette](https://dreamrs.github.io/datamods/articles/i18n.html) for
+more on this topic.
+
+# Package index
+
+## All functions
+
+- [`bs_theme_esquisse()`](https://dreamrs.github.io/esquisse/reference/bs_theme_esquisse.md)
+  : Bootstrap Theme for Esquisse
+
+- [`build_aes()`](https://dreamrs.github.io/esquisse/reference/build_aes.md)
+  : Build aesthetics to use in a plot
+
+- [`dragulaInput()`](https://dreamrs.github.io/esquisse/reference/dragulaInput.md)
+  : Drag And Drop Input Widget
+
+- [`dropInput()`](https://dreamrs.github.io/esquisse/reference/dropInput.md)
+  : Dropdown Input
+
+- [`esquisseContainer()`](https://dreamrs.github.io/esquisse/reference/esquisse-deprecated.md)
+  : Deprecated functions
+
+- [`esquisse-exports`](https://dreamrs.github.io/esquisse/reference/esquisse-exports.md)
+  [`i18n`](https://dreamrs.github.io/esquisse/reference/esquisse-exports.md)
+  [`set_i18n`](https://dreamrs.github.io/esquisse/reference/esquisse-exports.md)
+  [`ph`](https://dreamrs.github.io/esquisse/reference/esquisse-exports.md)
+  : esquisse exported operators and S3 methods
+
+- [`esquisse_ui()`](https://dreamrs.github.io/esquisse/reference/esquisse-module.md)
+  [`esquisse_server()`](https://dreamrs.github.io/esquisse/reference/esquisse-module.md)
+  [`esquisse_container()`](https://dreamrs.github.io/esquisse/reference/esquisse-module.md)
+  [`esquisse_header()`](https://dreamrs.github.io/esquisse/reference/esquisse-module.md)
+  : Esquisse module
+
+- [`esquisse-package`](https://dreamrs.github.io/esquisse/reference/esquisse.md)
+  [`esquisse`](https://dreamrs.github.io/esquisse/reference/esquisse.md)
+  : Explore and Visualize Your Data Interactively
+
+- [`esquisser()`](https://dreamrs.github.io/esquisse/reference/esquisser.md)
+  : An add-in to easily create plots with ggplot2
+
+- [`potential_geoms()`](https://dreamrs.github.io/esquisse/reference/geoms.md)
+  [`potential_geoms_ref()`](https://dreamrs.github.io/esquisse/reference/geoms.md)
+  : Potential geometries according to the data
+
+- [`ggcall()`](https://dreamrs.github.io/esquisse/reference/ggcall.md) :
+
+  Generate code to create a `ggplot2`
+
+- [`ggplot_output()`](https://dreamrs.github.io/esquisse/reference/ggplot-output.md)
+  [`downloads_labels()`](https://dreamrs.github.io/esquisse/reference/ggplot-output.md)
+  [`render_ggplot()`](https://dreamrs.github.io/esquisse/reference/ggplot-output.md)
+  :
+
+  Render `ggplot` module
+
+- [`ggplot_to_ppt()`](https://dreamrs.github.io/esquisse/reference/ggplot_to_ppt.md)
+  : Utility to export ggplot objects to PowerPoint
+
+- [`colorPicker()`](https://dreamrs.github.io/esquisse/reference/input-colors.md)
+  [`updateColorPicker()`](https://dreamrs.github.io/esquisse/reference/input-colors.md)
+  [`palettePicker()`](https://dreamrs.github.io/esquisse/reference/input-colors.md)
+  [`updatePalettePicker()`](https://dreamrs.github.io/esquisse/reference/input-colors.md)
+  : Picker input to select color(s) or palette
+
+- [`match_geom_args()`](https://dreamrs.github.io/esquisse/reference/match_geom_args.md)
+  : Match list of arguments to arguments of geometry
+
+- [`safe_ggplot()`](https://dreamrs.github.io/esquisse/reference/safe_ggplot.md)
+  :
+
+  Safely render a `ggplot` in Shiny application
+
+- [`save_ggplot_ui()`](https://dreamrs.github.io/esquisse/reference/save-ggplot-module.md)
+  [`save_ggplot_modal()`](https://dreamrs.github.io/esquisse/reference/save-ggplot-module.md)
+  [`save_ggplot_server()`](https://dreamrs.github.io/esquisse/reference/save-ggplot-module.md)
+  :
+
+  Save `ggplot` module
+
+- [`save_multi_ggplot_ui()`](https://dreamrs.github.io/esquisse/reference/save-ggplot-multi-module.md)
+  [`save_multi_ggplot_server()`](https://dreamrs.github.io/esquisse/reference/save-ggplot-multi-module.md)
+  :
+
+  Save multiple `ggplot` module
+
+- [`updateDragulaInput()`](https://dreamrs.github.io/esquisse/reference/updateDragulaInput.md)
+  : Update Dragula Input
+
+- [`updateDropInput()`](https://dreamrs.github.io/esquisse/reference/updateDropInput.md)
+  : Change the value of a drop input on the client
+
+- [`which_pal_scale()`](https://dreamrs.github.io/esquisse/reference/which_pal_scale.md)
+  : Automatically select appropriate color scale
+
+# Articles
+
+### All vignettes
+
+- [Get started with
+  esquisse](https://dreamrs.github.io/esquisse/articles/get-started.md):
+- [Shiny
+  usage](https://dreamrs.github.io/esquisse/articles/shiny-usage.md):
